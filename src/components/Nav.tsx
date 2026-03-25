@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { SignOutButton } from "@/components/SignOutButton";
+
 const links = [
   { href: "/", label: "Home" },
   { href: "/workouts/new", label: "Log" },
@@ -44,17 +46,20 @@ export function Nav() {
             </span>
           </div>
         </Link>
-        <nav className="hidden items-center gap-0.5 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-1 md:flex">
-          {links.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition-all hover:bg-zinc-800/90 hover:text-emerald-300"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <nav className="hidden items-center gap-0.5 rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-1 md:flex">
+            {links.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition-all hover:bg-zinc-800/90 hover:text-emerald-300"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <SignOutButton className="min-h-[44px] min-w-[4.5rem] px-1 text-right text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-200 disabled:opacity-50 sm:min-w-0" />
+        </div>
       </div>
     </header>
   );

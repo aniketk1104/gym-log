@@ -1,6 +1,6 @@
+import { CreatorCredit } from "@/components/CreatorCredit";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { Nav } from "@/components/Nav";
-import { SignOutButton } from "@/components/SignOutButton";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default function MainLayout({
         {children}
       </main>
       <footer className="border-t border-zinc-800/60 bg-zinc-950/40 py-4 text-center backdrop-blur-sm md:py-5">
-        <SignOutButton />
+        <CreatorCredit className="opacity-90" />
       </footer>
       <MobileTabBar />
     </div>

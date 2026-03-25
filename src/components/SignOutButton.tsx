@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 
-export function SignOutButton() {
+export function SignOutButton({ className = "" }: { className?: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -23,7 +23,7 @@ export function SignOutButton() {
       type="button"
       onClick={() => void signOut()}
       disabled={pending}
-      className="text-sm text-zinc-500 transition-colors hover:text-zinc-300 disabled:opacity-50"
+      className={`text-sm text-zinc-500 transition-colors hover:text-zinc-300 disabled:opacity-50${className ? ` ${className}` : ""}`}
     >
       {pending ? "…" : "Sign out"}
     </button>

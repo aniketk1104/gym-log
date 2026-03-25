@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { CreatorCredit } from "@/components/CreatorCredit";
 import { LoginForm } from "@/components/LoginForm";
 import { LogoMark } from "@/components/Nav";
 import { PageHero } from "@/components/PageHero";
@@ -30,7 +31,10 @@ function LoginChrome({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
       </header>
-      {children}
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+      <div className="border-t border-zinc-800/40 py-3 text-center">
+        <CreatorCredit />
+      </div>
     </div>
   );
 }
