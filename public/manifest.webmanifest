@@ -1,0 +1,11 @@
+{
+  "name": "Gym Log",
+  "short_name": "Gym Log",
+  "description": "Track workouts, sets, and progress over time.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "portrait-primary",
+  "icons": []
+}
