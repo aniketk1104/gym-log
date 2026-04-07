@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 import { createWorkout, updateWorkout } from "@/app/actions/workouts";
 import { workoutTypeAccent } from "@/lib/workout-theme";
@@ -13,10 +13,12 @@ type Props = {
   defaultDate: string;
   defaultType: string;
   defaultExercises: Exercise[];
+  /** Past movement names per workout focus — only matching focus is suggested. */
+  exerciseNamesByWorkoutType?: Record<string, string[]>;
 };
 
 function emptyExercise(): Exercise {
-  return { name: "", sets: [{ weight: 0, reps: 10 }] };
+  return { name: "", sets: [{ weight: 0, reps: 12 }] };
 }
 
 export function WorkoutForm({
@@ -24,9 +26,15 @@ export function WorkoutForm({
   defaultDate,
   defaultType,
   defaultExercises,
+  exerciseNamesByWorkoutType = {},
 }: Props) {
   const router = useRouter();
+  const formUid = useId().replace(/:/g, "");
   const [focusType, setFocusType] = useState(defaultType);
+  const nameSuggestions = useMemo(
+    () => exerciseNamesByWorkoutType[focusType] ?? [],
+    [exerciseNamesByWorkoutType, focusType]
+  );
   const [exercises, setExercises] = useState<Exercise[]>(() =>
     defaultExercises.length ? defaultExercises : [emptyExercise()]
   );
@@ -51,11 +59,16 @@ export function WorkoutForm({
 
   function addSet(exIdx: number) {
     setExercises((e) =>
-      e.map((ex, idx) =>
-        idx === exIdx
-          ? { ...ex, sets: [...ex.sets, { weight: 0, reps: 10 }] }
-          : ex
-      )
+      e.map((ex, idx) => {
+        if (idx !== exIdx) return ex;
+        const last = ex.sets[ex.sets.length - 1];
+        const nextWeight = last.weight + 5;
+        const nextReps = Math.max(0, last.reps - 2);
+        return {
+          ...ex,
+          sets: [...ex.sets, { weight: nextWeight, reps: nextReps }],
+        };
+      })
     );
   }
 
@@ -100,13 +113,22 @@ export function WorkoutForm({
   }
 
   return (
-    <form action={onSubmit} className="space-y-10">
+    <form
+      action={onSubmit}
+      className="flex min-h-0 flex-1 flex-col gap-10"
+    >
+      <datalist id={`movement-names-${formUid}`}>
+        {nameSuggestions.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+
       <div
-        className={`h-1 w-full rounded-full bg-gradient-to-r ${accent.bar} opacity-90`}
+        className={`h-1 w-full shrink-0 rounded-full bg-gradient-to-r ${accent.bar} opacity-90`}
         aria-hidden
       />
 
-      <div className="space-y-4">
+      <div className="shrink-0 space-y-4">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-700/80 bg-zinc-950/80 text-sm font-bold text-zinc-400 ring-1 ring-white/5">
             1
@@ -155,7 +177,7 @@ export function WorkoutForm({
         </div>
       </div>
 
-      <div className="space-y-5">
+      <div className="min-h-0 flex-1 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-700/80 bg-zinc-950/80 text-sm font-bold text-zinc-400 ring-1 ring-white/5">
@@ -216,6 +238,8 @@ export function WorkoutForm({
                     type="text"
                     value={ex.name}
                     onChange={(e) => setExerciseName(exIdx, e.target.value)}
+                    list={`movement-names-${formUid}`}
+                    autoComplete="off"
                     placeholder="e.g. Incline dumbbell press"
                     className="mt-1.5 w-full rounded-xl border border-zinc-700/80 bg-zinc-900/80 px-4 py-3 text-zinc-100 placeholder:text-zinc-600 outline-none transition-shadow focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/15"
                   />
@@ -288,12 +312,12 @@ export function WorkoutForm({
       </div>
 
       {error ? (
-        <p className="rounded-xl border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-200">
+        <p className="shrink-0 rounded-xl border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-200">
           {error}
         </p>
       ) : null}
 
-      <div className="sticky z-10 -mx-5 border-t border-zinc-800/80 bg-zinc-950/90 px-5 py-4 backdrop-blur-md max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:static md:bottom-auto md:mx-0 md:rounded-2xl md:border md:border-zinc-800/80 md:bg-zinc-900/50 md:px-6">
+      <div className="mt-auto shrink-0 border-t border-zinc-800/80 pt-6 max-md:pb-1">
         <div className="flex flex-wrap gap-3">
           <button
             type="submit"

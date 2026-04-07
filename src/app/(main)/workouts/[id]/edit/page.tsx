@@ -5,13 +5,16 @@ import { PageHero } from "@/components/PageHero";
 import { WorkoutForm } from "@/components/WorkoutForm";
 import { HERO_IMAGES } from "@/lib/hero-images";
 import { coerceWorkoutTypeForForm } from "@/lib/workout-type";
-import { getWorkoutById } from "@/lib/workouts-data";
+import { getExerciseNamesByWorkoutType, getWorkoutById } from "@/lib/workouts-data";
 
 type Props = { params: Promise<{ id: string }> };
 
 export default async function EditWorkoutPage({ params }: Props) {
   const { id } = await params;
-  const workout = await getWorkoutById(id);
+  const [workout, exerciseNamesByWorkoutType] = await Promise.all([
+    getWorkoutById(id),
+    getExerciseNamesByWorkoutType(),
+  ]);
   if (!workout) notFound();
 
   return (
@@ -30,6 +33,7 @@ export default async function EditWorkoutPage({ params }: Props) {
           defaultDate={workout.date}
           defaultType={coerceWorkoutTypeForForm(workout.workout_type)}
           defaultExercises={workout.exercises}
+          exerciseNamesByWorkoutType={exerciseNamesByWorkoutType}
         />
       </LogFormShell>
     </div>

@@ -44,3 +44,13 @@ export function collectLoggedDates(workouts: WorkoutRow[]): string[] {
   for (const w of workouts) s.add(w.date);
   return Array.from(s).sort((a, b) => b.localeCompare(a));
 }
+
+/** Per date, unique workout types in chronological order of first session that day. */
+export function workoutTypesByDate(workouts: WorkoutRow[]): Record<string, string[]> {
+  const result: Record<string, string[]> = {};
+  for (const w of workouts) {
+    const list = result[w.date] ?? (result[w.date] = []);
+    if (!list.includes(w.workout_type)) list.push(w.workout_type);
+  }
+  return result;
+}

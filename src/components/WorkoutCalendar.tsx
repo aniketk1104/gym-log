@@ -13,6 +13,7 @@ import {
   startOfWeek,
   subMonths,
 } from "date-fns";
+import { chartColorForWorkoutType } from "@/lib/workout-theme";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -39,7 +40,16 @@ function CalendarIcon({ className }: { className?: string }) {
   );
 }
 
-export function WorkoutCalendar({ loggedDates }: { loggedDates: string[] }) {
+const MAX_DOTS = 3;
+
+export function WorkoutCalendar({
+  loggedDates,
+  typesByDate,
+}: {
+  loggedDates: string[];
+  /** YYYY-MM-DD → workout focus names logged that day (order preserved). */
+  typesByDate: Record<string, string[]>;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const dateParam = searchParams.get("date");
@@ -121,7 +131,7 @@ export function WorkoutCalendar({ loggedDates }: { loggedDates: string[] }) {
             role="dialog"
             aria-modal="true"
             aria-label="Workout calendar"
-            className="fixed left-1/2 top-[max(5rem,15vh)] z-50 w-[min(calc(100vw-1.5rem),17rem)] -translate-x-1/2 rounded-2xl border border-zinc-700/90 bg-zinc-900/95 p-3 shadow-2xl shadow-black/50 ring-1 ring-white/10 backdrop-blur-xl sm:absolute sm:left-0 sm:top-full sm:mt-2 sm:translate-x-0"
+            className="fixed left-1/2 top-[max(5rem,15vh)] z-50 w-[min(calc(100vw-1.5rem),18.5rem)] -translate-x-1/2 rounded-2xl border border-zinc-700/90 bg-zinc-900/95 p-3 shadow-2xl shadow-black/50 ring-1 ring-white/10 backdrop-blur-xl sm:absolute sm:left-0 sm:top-full sm:mt-2 sm:translate-x-0"
           >
             <div className="flex items-center justify-between gap-1">
               <button
@@ -158,16 +168,22 @@ export function WorkoutCalendar({ loggedDates }: { loggedDates: string[] }) {
                 const iso = format(day, "yyyy-MM-dd");
                 const inMonth = isSameMonth(day, visibleMonth);
                 const isSelected = selected === iso;
-                const hasLog = loggedSet.has(iso);
+                const types = typesByDate[iso] ?? [];
+                const hasLog = types.length > 0 || loggedSet.has(iso);
+                const titleHint =
+                  inMonth && types.length > 0
+                    ? `${format(day, "MMM d")}: ${types.join(", ")}`
+                    : undefined;
 
                 return (
                   <button
                     key={iso}
                     type="button"
+                    title={titleHint}
                     onClick={() => inMonth && selectDay(day)}
                     disabled={!inMonth}
                     className={[
-                      "relative flex h-7 w-7 items-center justify-center rounded-md text-[11px] transition-colors",
+                      "relative flex h-8 w-8 flex-col items-center justify-center gap-0 rounded-md pb-1 pt-0.5 text-[11px] leading-none transition-colors",
                       !inMonth
                         ? "pointer-events-none text-transparent"
                         : "text-zinc-300 hover:bg-zinc-800",
@@ -180,9 +196,33 @@ export function WorkoutCalendar({ loggedDates }: { loggedDates: string[] }) {
                     ].join(" ")}
                   >
                     {inMonth ? format(day, "d") : ""}
-                    {inMonth && hasLog ? (
+                    {inMonth && types.length > 0 ? (
                       <span
-                        className={`absolute bottom-0.5 left-1/2 h-0.5 w-0.5 -translate-x-1/2 rounded-full ${
+                        className="flex max-w-full justify-center gap-px px-0.5"
+                        aria-hidden
+                      >
+                        {types.slice(0, MAX_DOTS).map((t) => (
+                          <span
+                            key={t}
+                            className="h-1 w-1 shrink-0 rounded-full ring-1 ring-black/20"
+                            style={{
+                              backgroundColor: chartColorForWorkoutType(t),
+                            }}
+                          />
+                        ))}
+                        {types.length > MAX_DOTS ? (
+                          <span
+                            className={`text-[7px] font-bold leading-none ${
+                              isSelected ? "text-white/85" : "text-zinc-400"
+                            }`}
+                          >
+                            +
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : inMonth && hasLog ? (
+                      <span
+                        className={`h-1 w-1 rounded-full ${
                           isSelected ? "bg-white" : "bg-emerald-400"
                         }`}
                         aria-hidden
@@ -194,7 +234,8 @@ export function WorkoutCalendar({ loggedDates }: { loggedDates: string[] }) {
             </div>
 
             <p className="mt-2 border-t border-zinc-800/80 pt-2 text-[10px] leading-snug text-zinc-500">
-              Dot = logged. Choose a day to load sessions on the page.
+              Colored dots = workout focus that day (hover for names). Tap a day
+              to view sessions below.
             </p>
           </div>
         </>

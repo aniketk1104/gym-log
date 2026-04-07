@@ -8,6 +8,7 @@ import { HERO_IMAGES } from "@/lib/hero-images";
 import {
   buildLatestPerWorkoutType,
   collectLoggedDates,
+  workoutTypesByDate,
   workoutsOnDate,
 } from "@/lib/workout-summaries";
 import { getAllWorkoutsChronological } from "@/lib/workouts-data";
@@ -27,6 +28,7 @@ export default async function DashboardPage({ searchParams }: Props) {
 
   const all = await getAllWorkoutsChronological();
   const loggedDates = collectLoggedDates(all);
+  const typesByDate = workoutTypesByDate(all);
   const latestByType = buildLatestPerWorkoutType(all);
   const dayWorkouts = selectedDate ? workoutsOnDate(all, selectedDate) : [];
 
@@ -42,7 +44,11 @@ export default async function DashboardPage({ searchParams }: Props) {
       />
 
       <Suspense fallback={null}>
-        <WorkoutCalendar key={selectedDate ?? "all"} loggedDates={loggedDates} />
+        <WorkoutCalendar
+          key={selectedDate ?? "all"}
+          loggedDates={loggedDates}
+          typesByDate={typesByDate}
+        />
       </Suspense>
 
       {selectedDate ? (

@@ -17,24 +17,25 @@ import {
   exerciseNamesInWorkouts,
 } from "@/lib/progress-series";
 import type { WorkoutRow } from "@/types/workout";
-import { WORKOUT_TYPES } from "@/types/workout";
 
+/** Latest session first: order workout types by most recent workout date (then created_at). */
 function workoutTypesWithData(workouts: WorkoutRow[]): string[] {
-  const ordered: string[] = [];
-  const seen = new Set<string>();
-  for (const t of WORKOUT_TYPES) {
-    if (workouts.some((w) => w.workout_type === t)) {
-      ordered.push(t);
-      seen.add(t);
-    }
-  }
+  const latest = new Map<string, { date: string; created: string }>();
   for (const w of workouts) {
-    if (!seen.has(w.workout_type)) {
-      seen.add(w.workout_type);
-      ordered.push(w.workout_type);
+    const prev = latest.get(w.workout_type);
+    if (
+      !prev ||
+      w.date > prev.date ||
+      (w.date === prev.date && w.created_at > prev.created)
+    ) {
+      latest.set(w.workout_type, { date: w.date, created: w.created_at });
     }
   }
-  return ordered;
+  return [...latest.keys()].sort((a, b) => {
+    const la = latest.get(a)!;
+    const lb = latest.get(b)!;
+    return lb.date.localeCompare(la.date) || lb.created.localeCompare(la.created);
+  });
 }
 
 function WorkoutTypeSection({

@@ -81,3 +81,32 @@ export async function getAllWorkoutsChronological(): Promise<WorkoutRow[]> {
     normalizeRow(r as Parameters<typeof normalizeRow>[0])
   );
 }
+
+/**
+ * Exercise names the user has logged, grouped by workout focus.
+ * Autocomplete only suggests names from sessions with the same focus.
+ */
+export async function getExerciseNamesByWorkoutType(): Promise<
+  Record<string, string[]>
+> {
+  const workouts = await getAllWorkoutsChronological();
+  const byType = new Map<string, Set<string>>();
+  for (const w of workouts) {
+    let set = byType.get(w.workout_type);
+    if (!set) {
+      set = new Set();
+      byType.set(w.workout_type, set);
+    }
+    for (const ex of w.exercises) {
+      const n = ex.name.trim();
+      if (n) set.add(n);
+    }
+  }
+  const result: Record<string, string[]> = {};
+  for (const [t, names] of byType) {
+    result[t] = [...names].sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: "base" })
+    );
+  }
+  return result;
+}

@@ -5,10 +5,12 @@ import { LogSessionAside } from "@/components/LogSessionAside";
 import { PageHero } from "@/components/PageHero";
 import { WorkoutForm } from "@/components/WorkoutForm";
 import { HERO_IMAGES } from "@/lib/hero-images";
+import { getExerciseNamesByWorkoutType } from "@/lib/workouts-data";
 import { WORKOUT_TYPES } from "@/types/workout";
 
-export default function NewWorkoutPage() {
+export default async function NewWorkoutPage() {
   const today = format(new Date(), "yyyy-MM-dd");
+  const exerciseNamesByWorkoutType = await getExerciseNamesByWorkoutType();
 
   return (
     <div className="space-y-10">
@@ -20,12 +22,13 @@ export default function NewWorkoutPage() {
         imageAlt="Person lifting barbell in gym"
       />
 
-      <div className="grid items-start gap-10 lg:grid-cols-[1fr_minmax(0,280px)]">
+      <div className="grid items-stretch gap-10 lg:grid-cols-[1fr_minmax(0,280px)]">
         <LogFormShell>
           <WorkoutForm
             defaultDate={today}
             defaultType={WORKOUT_TYPES[0]}
             defaultExercises={[]}
+            exerciseNamesByWorkoutType={exerciseNamesByWorkoutType}
           />
         </LogFormShell>
         <LogSessionAside />
